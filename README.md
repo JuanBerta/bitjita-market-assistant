@@ -1,79 +1,77 @@
 # BitJita Market Assistant (Electron)
 
-Ayudante de mercado no oficial para **BitCraft** que usa los datos de [BitJita](https://bitjita.com).
-Es la versión Electron de la aplicación Python/Tkinter *BitJita Market Assistant v4.0.0* (autor original: Aron):
-misma lógica y mismos resultados, con una interfaz nueva y un proyecto pensado para mantenerse.
+Unofficial market helper for **BitCraft** that uses data from [BitJita](https://bitjita.com).
+It is the Electron version of the Python/Tkinter app *BitJita Market Assistant v4.0.0* (original author: Aron):
+same logic and same results, with a new interface and a project built to be maintained.
 
-*Unofficial BitCraft market helper that uses BitJita data — Electron port of the Python/Tkinter v4.0.0 app.*
+## Features
 
-## Funciones / Features
-
-| Pestaña | Qué hace |
+| Tab | What it does |
 | --- | --- |
-| **Shopping List** | Lista de compras (con sets de armadura). Calcula el plan *Cheapest*, *Nearest* o *Balanced* con la ruta óptima entre mercados, o un **Plan Buy Orders** con precios sugeridos (compra actual máxima o promedios 24h/7d/30d). |
-| **Item Search** | Órdenes de venta por ítem, tipo, región, rareza y tier, ordenadas por precio, distancia o ambos. Clic derecho → *Add to Shopping List*. |
-| **Deals** | Oportunidades de arbitraje de BitJita con filtros, Est. TP y % de inventario. Se cargan al abrir la pestaña. |
-| **Items** | Inventario, almacenes y banco de un jugador, con filtros. |
-| **Settings** | Tres ubicaciones de inicio (reclamo + región) y filtro de área de la lista de compras. |
+| **Shopping List** | Shopping list (including whole gear sets). Computes a *Cheapest*, *Nearest* or *Balanced* plan with the optimal route between markets, or a **Plan Buy Orders** with suggested prices (highest current buy order or 24h/7d/30d averages). |
+| **Item Search** | Sell orders by item, type, region, rarity and tier, sorted by price, distance or both. Right-click → *Add to Shopping List*. |
+| **Deals** | BitJita arbitrage opportunities with filters, Est. TP and inventory %. Loaded when the tab is opened. |
+| **Items** | A player's inventory, vaults and bank, with filters. |
+| **Settings** | Three starting locations (Claim + region) and the Shopping List area filter. |
 
-Extras de la Shopping List: la lista se guarda entre sesiones, el plan muestra rareza y tier, los ítems no disponibles quedan listados en un panel y el botón *Copy plan* copia el plan como texto.
+Shopping List extras: the list is saved between sessions, the plan shows rarity and tier, unavailable items are listed in their own panel, and the *Copy plan* button copies the plan as text.
 
-Escritura inteligente / Smart typing (Shopping List): `t3 leather shirt`, `5x uncommon rough cloth`, `mythic hairstyle x2` — tier, rareza y cantidad se reconocen solos. Sets completos: `t3 leather set`, `t4 woven set`, `plated set` (o usa la tarjeta *Add a whole gear set*: tipo Leather / Woven / Metal armor, tier, piezas con casillas).
+Smart typing (Shopping List and Item Search): `t3 leather shirt`, `5x uncommon rough cloth`, `mythic hairstyle x2` — tier, rarity and quantity are recognized automatically (Item Search ignores quantity). Whole gear sets: `t3 leather set`, `t4 woven set`, `plated set`, or use the *Add a whole gear set* card: type (Leather / Woven / Metal armor), tier, and a checkbox per piece.
 
-Atajos: `Shift+Tab` alterna entre *Shopping List* e *Item Search*. Doble clic en una fila abre la página del ítem en BitJita.
+Shortcuts: `Shift+Tab` switches between *Shopping List* and *Item Search*. Double-clicking a row opens the item's page on BitJita.
 
-## Usar / Run
+## Run
 
-Requisitos: [Node.js](https://nodejs.org) 20 o superior.
+Requirements: [Node.js](https://nodejs.org) 20 or newer.
 
 ```bash
 npm install
-npm start          # abre la aplicación
-npm test           # pruebas unitarias
-npm run dist       # instalador + portable de Windows en dist/ (ejecutar en Windows)
-npm run pack       # solo la carpeta desempaquetada, para probar el empaquetado
+npm start          # launch the app
+npm test           # unit tests
+npm run dist       # Windows installer + portable build in dist/ (run on Windows)
+npm run pack       # unpacked folder only, to test packaging
 ```
 
-La configuración se guarda en la carpeta de datos de la aplicación (`%APPDATA%\BitJita Market Assistant\config.json`).
-La primera vez se **importa automáticamente** la de la versión Python
-(`%LOCALAPPDATA%\BitJita Market Assistant\config.json`): jugador y ubicaciones de inicio.
+Settings are stored in the app's data folder (`%APPDATA%\BitJita Market Assistant\config.json`).
+On first run, the Python version's config (`%LOCALAPPDATA%\BitJita Market Assistant\config.json`:
+player and starting locations) is **imported automatically**.
 
-## Estructura / Layout
+## Layout
 
 ```
-main.js              proceso principal: ventana, protocolo app://, IPC
-preload.cjs          único puente entre la interfaz y el proceso principal (window.api)
-src/core/            lógica (corre en Node): API de BitJita, reclamos, mercado, optimizador, ofertas, inventario
-src/shared/          código puro usado por ambos lados: distancias Small Hex, formato numérico, regiones, filtros de Deals
-src/renderer/        interfaz (HTML + ES modules, sin bundler): ui.js, context.js, app.js y tabs/
-test/                pruebas (node:test) con valores de referencia del programa Python
-build/icon.png       ícono de la aplicación
+main.js              main process: window, app:// protocol, IPC
+preload.cjs          the only bridge between the UI and the main process (window.api)
+src/core/            logic (runs in Node): BitJita API, Claims, market, optimizer, deals, inventory
+src/shared/          pure code used by both sides: Small Hex distances, number formatting, regions, Deals filters, item-text parsing
+src/renderer/        UI (HTML + ES modules, no bundler): ui.js, context.js, app.js and tabs/
+test/                tests (node:test) with reference values from the Python program
+build/icon.png       app icon
 ```
 
-Decisiones de diseño:
+Design notes:
 
-- Toda la lógica y las peticiones de red están en el proceso principal; la interfaz solo recibe resultados por IPC
-  (`contextIsolation`, `sandbox`, CSP estricta, sin acceso a `file://`).
-- El portado es fiel: cálculo de distancia/TP, formato de números (redondeo half-even de Python), optimizador
-  (Held-Karp hasta 14 paradas, modos Cheapest/Nearest/Balanced), caches y descubrimiento del endpoint de la API. Se comprobó contra el
-  código Python original con datos grabados de la API y ~7 400 casos aleatorios: resultados idénticos.
-- La interfaz no tiene dependencias ni paso de compilación: editar un archivo en `src/renderer/` y reiniciar.
+- All logic and network requests live in the main process; the UI only receives results over IPC
+  (`contextIsolation`, `sandbox`, strict CSP, no `file://` access).
+- The port is faithful: distance/TP calculation, number formatting (Python's half-even rounding), the optimizer
+  (Held-Karp up to 14 stops, Cheapest/Nearest/Balanced modes), caches and API endpoint discovery. It was checked against
+  the original Python code using recorded API data and ~7,400 random cases: identical results.
+- The UI has no dependencies and no build step: edit a file in `src/renderer/` and restart.
 
-## Diferencias con la versión Python / Differences
+## Differences from the Python version
 
-1. **Vault / Bank**: las colecciones (peinados, etc.) ahora muestran su propio nombre. La versión Python buscaba su id
-   en el catálogo de ítems y podía mostrar un ítem sin relación. Se muestran como tipo `Collectible`.
-2. Se quitó el ajuste *Price / Travel Balance*: el programa original no lo usaba al optimizar.
-3. *Deals* y *Items* cargan datos automáticamente la primera vez que se abre la pestaña.
-4. La lista de compras usa dos columnas y el plan se puede cambiar (*Cheapest/Nearest/Balanced*) sin recalcular.
+1. **Vault / Bank**: collectibles (hairstyles, etc.) now show their own name. The Python version looked their id up
+   in the item catalog and could show an unrelated item. They are shown with type `Collectible`.
+2. The *Price / Travel Balance* setting was removed: the original program did not use it when optimizing.
+3. *Deals* and *Items* load data automatically the first time the tab is opened.
+4. The Shopping List uses two columns, and the plan can be switched (*Cheapest/Nearest/Balanced*) without recalculating.
 
-## Actualización BitCraft 1.0 / Server update
+## BitCraft 1.0 / new server update
 
-- Regiones nuevas (p. ej. *Zephyra R19* ahora es *Veska R19*): las ubicaciones de inicio guardadas se
-  re-resuelven al arrancar siguiendo el id de región (Rxx), se refrescan sus coordenadas y, si el reclamo
-  ya no existe, se descartan las coordenadas viejas y se avisa.
-- Nueva rareza **Mythic** en los filtros. Ya no hay ubicación de inicio por defecto: elígela en *Settings*.
+- New region names (e.g. *Zephyra R19* is now *Veska R19*): saved starting locations are re-resolved at startup
+  by region id (Rxx), their coordinates are refreshed, and if the Claim no longer exists the old coordinates are
+  discarded and you are notified.
+- New **Mythic** rarity in the filters. There is no default starting location anymore: choose one in *Settings*.
 
-## Licencia / License
+## License
 
-MIT. El código original es de Aron; ver `LICENSE`. Este proyecto no está afiliado a BitCraft ni a BitJita.
+MIT. The original code is by Aron; see `LICENSE`. This project is not affiliated with BitCraft or BitJita.
