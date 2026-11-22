@@ -1,0 +1,44 @@
+{
+  "name": "bitjita-market-assistant",
+  "productName": "BitJita Market Assistant",
+  "version": "5.0.0",
+  "description": "Unofficial BitCraft market helper that uses BitJita data (Electron edition).",
+  "type": "module",
+  "main": "main.js",
+  "author": "BitJita Market Assistant contributors",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"test/*.test.js\"",
+    "dist": "electron-builder --win",
+    "pack": "electron-builder --win --dir"
+  },
+  "devDependencies": {
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.github.juanberta.bitjita-market-assistant",
+    "productName": "BitJita Market Assistant",
+    "files": [
+      "main.js",
+      "preload.cjs",
+      "src/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}

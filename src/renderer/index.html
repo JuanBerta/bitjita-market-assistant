@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BitJita Market Assistant</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">◆</span>
+        <span class="brand-name">BitJita Market Assistant</span>
+      </div>
+      <nav id="tabs" class="tabs" role="tablist" aria-label="Sections"></nav>
+    </header>
+
+    <main id="panels" class="panels"></main>
+
+    <dialog id="dialog" class="dialog"></dialog>
+    <div id="menu" class="context-menu" hidden></div>
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
