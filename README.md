@@ -10,7 +10,7 @@ same logic and same results, with a new interface and a project built to be main
 | --- | --- |
 | **Shopping List** | Shopping list (including whole gear sets). Computes a *Cheapest*, *Nearest* or *Balanced* plan with the optimal route between markets, or a **Plan Buy Orders** with suggested prices (highest current buy order or 24h/7d/30d averages). |
 | **Item Search** | Sell orders by item, type, region, rarity and tier, sorted by price, distance or both. Right-click → *Add to Shopping List*. |
-| **Deals** | BitJita arbitrage opportunities with filters, Est. TP and inventory %. Loaded when the tab is opened. |
+| **Deals** | BitJita arbitrage opportunities with filters, Est. TP and filled inventory slots (cross-region TP uses 26 pockets: 25 backpack + 1 cargo). Loaded when the tab is opened. |
 | **Items** | A player's inventory, vaults and bank, with filters. |
 | **Settings** | Three starting locations (Claim + region) and the Shopping List area filter. |
 

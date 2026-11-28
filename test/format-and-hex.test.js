@@ -36,11 +36,15 @@ test("distance labels", () => {
 });
 
 test("deal TP grows with inventory only across regions", () => {
-  assert.equal(dealTp(3000, true, 50), 60);
-  assert.equal(dealTp(3000, false, 50), 8);
+  assert.equal(dealTp(3000, true, 13, 26), 60);
+  assert.equal(dealTp(3000, false, 13, 26), 8);
   assert.equal(dealTp(872, true, 0), 3);
-  assert.equal(dealTp(0, true, 100), 0);
-  assert.equal(dealTp(7286, true, 100), 274);
+  assert.equal(dealTp(0, true, 26, 26), 0);
+  assert.equal(dealTp(7286, true, 26, 26), 274);
+  // In-game readings (see hex.js): same region, then cross-region at 5/26 and 25/26
+  assert.deepEqual([416, 807, 1007, 1057].map((d) => dealTp(d, false, 25, 26)), [2, 3, 3, 3]);
+  assert.deepEqual([1768, 2278, 2289, 2332].map((d) => dealTp(d, true, 5, 26)), [17, 22, 22, 22]);
+  assert.deepEqual([1768, 2278, 2289, 2332].map((d) => dealTp(d, true, 25, 26)), [64, 83, 83, 85]);
 });
 
 test("region labels", () => {

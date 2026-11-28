@@ -70,7 +70,8 @@ export function createDealsTab() {
   const maxTp = h("input", { type: "text", style: "width: 80px" });
   const minQty = h("input", { type: "text", style: "width: 80px" });
   const minTotal = h("input", { type: "text", style: "width: 120px" });
-  const inventory = h("input", { type: "text", value: "0", style: "width: 80px" });
+  const filledSlots = h("input", { type: "text", value: "0", style: "width: 80px" });
+  const totalSlots = h("input", { type: "text", value: "26", style: "width: 80px" });
 
   const applyButton = h("button", { onclick: applyFilters }, "Apply filters");
   const refreshButton = h("button.primary", { onclick: () => refresh(true) }, "Refresh from BitJita");
@@ -117,7 +118,7 @@ export function createDealsTab() {
         "p",
         "Most profitable BitJita arbitrage deals. Est. TP is the teleport energy for one trip from the buy " +
           "location to the sell location, 1 TP per 400 hexes, rounded up. Across regions the cost also rises " +
-          "with Inventory % (how full your inventory is, 0-100).",
+          "with filled inventory slots (Filled slots out of Total slots: 26 = 25 backpack + 1 cargo slot).",
       ),
     ),
     h(
@@ -131,7 +132,8 @@ export function createDealsTab() {
         field("Max TP", maxTp),
         field("Min Qty", minQty),
         field("Min Total Profit", minTotal),
-        field("Inventory %", inventory),
+        field("Filled slots", filledSlots),
+        field("Total slots", totalSlots),
         applyButton,
         refreshButton,
       ),
@@ -187,21 +189,27 @@ export function createDealsTab() {
         minQuantity: optionalNumber(minQty.value, "Min Qty"),
         minTotalProfit: optionalNumber(minTotal.value, "Min Total Profit"),
       };
-      var inventoryPercent = optionalNumber(inventory.value, "Inventory %");
+      var filled = optionalNumber(filledSlots.value, "Filled slots");
+      var total = optionalNumber(totalSlots.value, "Total slots");
     } catch (error) {
       warningDialog("Invalid filter", error.message);
       return;
     }
 
-    inventoryPercent = inventoryPercent === null ? 0 : inventoryPercent;
-    if (!(inventoryPercent >= 0 && inventoryPercent <= 100)) {
-      warningDialog("Invalid filter", "Inventory % must be between 0 and 100.");
+    filled = filled === null ? 0 : filled;
+    total = total === null ? 26 : total;
+    if (!(total >= 1 && filled >= 0 && filled <= total)) {
+      warningDialog(
+        "Invalid filter",
+        "Total slots must be at least 1, and Filled slots must be between 0 and Total slots.",
+      );
       return;
     }
 
     const rows = viewDeals(allDeals, {
       ...filters,
-      inventoryPercent,
+      filledPockets: Math.trunc(filled),
+      totalPockets: Math.trunc(total),
       text: text.value,
       region: region.value === "Any" ? null : region.value,
       marketType: type.value,

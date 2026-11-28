@@ -54,10 +54,10 @@ test("filters and sorting", () => {
   assert.deepEqual(sorted, ["2", "1", "3"]); // deals without a value stay last
 });
 
-test("inventory % only raises the cost of cross-region deals", () => {
+test("filled inventory slots only raise the cost of cross-region deals", () => {
   const cross = normalizeDeal(raw());
   const same = normalizeDeal(raw({ sellRegionId: 1, sellRegionName: "Zephyra" }));
-  const view = viewDeals([cross, same], { inventoryPercent: 100, sortColumn: "id", sortReverse: false });
+  const view = viewDeals([cross, same], { filledPockets: 26, totalPockets: 26, sortColumn: "id", sortReverse: false });
   const byId = Object.fromEntries(view.map((d) => [d.cross_region, d.tp]));
   assert.ok(byId.true > cross.tp);
   assert.equal(byId.false, same.tp);

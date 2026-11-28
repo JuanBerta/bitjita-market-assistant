@@ -6,10 +6,16 @@ import { pyFixed, roundHalfEven, roundTo } from "./pyformat.js";
 // the in-game Small Hex positions, so they are normalised by 3 first.
 export const BITJITA_COORD_SCALE = 3.0;
 
-// In-game teleport cost (1.0). Within one region the cost is distance / 400.
-// Across regions it also grows with inventory fill:
-//   cost = (distance / 400) * (1 + 0.14 * fill%)
-export const CROSS_REGION_FILL_FACTOR = 0.14;
+// In-game teleport cost (1.0), from the server code (teleportation_energy_state.rs):
+//   same region:  ceil(distance_cost)
+//   cross-region: ceil(distance_cost * inventory_multiplier)
+//   inventory_multiplier = 1 + (filled pockets / total pockets) * (FULL - 1)
+// 1 TP per 400 hexes (base ~0), FULL = 15 and 26 pockets (25 backpack + 1 cargo)
+// are fitted to in-game readings: 5/26 -> x3.69, 25/26 -> x14.46.
+// The real values are static game data and are not in the public repo.
+export const TELEPORT_COST_PER_HEX = 1 / 400;
+export const FULL_INVENTORY_MULTIPLIER = 15;
+export const DEFAULT_TOTAL_POCKETS = 26;
 
 function normalizeCoord(value) {
   if (value === null || value === undefined) return null;
@@ -69,13 +75,17 @@ export function formatEstimatedTp(distance) {
   return tp === null ? "-" : String(tp);
 }
 
-/** Teleport energy for a deal; across regions it grows with inventory fill. */
-export function dealTp(distance, crossRegion, inventoryPercent = 0) {
+/** Cross-region multiplier for the number of filled inventory pockets. */
+export function inventoryMultiplier(filledPockets, totalPockets = DEFAULT_TOTAL_POCKETS) {
+  const total = Math.max(1, Math.trunc(Number(totalPockets)));
+  const filled = Math.min(total, Math.max(0, Math.trunc(Number(filledPockets || 0))));
+  return 1 + (filled / total) * (FULL_INVENTORY_MULTIPLIER - 1);
+}
+
+/** Teleport energy for a deal; across regions it grows with the filled pockets. */
+export function dealTp(distance, crossRegion, filledPockets = 0, totalPockets = DEFAULT_TOTAL_POCKETS) {
   if (distance === null || distance === undefined) return null;
   let base = distance / 400.0;
-  if (crossRegion) {
-    const fill = Math.min(100.0, Math.max(0.0, Number(inventoryPercent || 0)));
-    base *= 1 + CROSS_REGION_FILL_FACTOR * fill;
-  }
+  if (crossRegion) base *= inventoryMultiplier(filledPockets, totalPockets);
   return Math.ceil(roundTo(base, 6));
 }
