@@ -807,3 +807,8 @@ label.check {
 .craft-tab .toolbar input[type="text"] { width: 90px; }
 .craft-tab .craft-summary:empty { display: none; margin: 0; }
 .craft-tab .table-wrap { margin-top: 8px; }
+
+/* Craft tab: the item field fills a wider box; empty status lines take no space */
+.craft-tab .toolbar .ac { flex: 0 0 420px; width: 420px; }
+.craft-tab .toolbar .ac input { width: 100%; box-sizing: border-box; }
+.craft-tab p.status:empty { display: none; }
