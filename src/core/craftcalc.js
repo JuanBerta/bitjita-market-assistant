@@ -151,7 +151,16 @@ export async function planCraft({
     }
 
     const pick = cheapest([buy && { ...buy }, craft && { kind: "craft", cost: craft.cost, craft }]);
-    const base = { type, id: String(id), name, items, noMarket, hasRecipe: recipes.length > 0 };
+    const base = {
+      type,
+      id: String(id),
+      name,
+      items,
+      noMarket,
+      hasRecipe: recipes.length > 0,
+      tier: info?.tier ?? null,
+      rarity: info?.rarity || "",
+    };
 
     if (!pick) return { ...base, cost: null, source: "missing", where: null, children: [] };
     if (pick.kind === "craft") {
@@ -207,7 +216,12 @@ export async function planCraft({
   const net = outputValue === null || materialsCost === null ? null : outputValue - materialsCost;
 
   return {
-    item: { id: String(itemId), name: rootInfo?.name || `#${itemId}` },
+    item: {
+      id: String(itemId),
+      name: rootInfo?.name || `#${itemId}`,
+      tier: rootInfo?.tier ?? null,
+      rarity: rootInfo?.rarity || "",
+    },
     crafts,
     outputItems,
     recipe: plan.recipe.name || `Recipe ${plan.recipe.id}`,

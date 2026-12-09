@@ -35,11 +35,18 @@ export function getItem(type, id) {
   return cached(`info:${type}:${id}`, async () => {
     if (type === "cargo") {
       const data = await optionalGet(`/cargo/${id}`);
-      return data?.cargo ? { name: data.cargo.name, recipes: [] } : null;
+      return data?.cargo
+        ? { name: data.cargo.name, tier: data.cargo.tier ?? null, rarity: data.cargo.rarityStr || "", recipes: [] }
+        : null;
     }
     const data = await optionalGet(`/items/${id}`);
     if (!data?.item) return null;
-    return { name: data.item.name, recipes: data.craftingRecipes || [] };
+    return {
+      name: data.item.name,
+      tier: data.item.tier ?? null,
+      rarity: data.item.rarityStr || "",
+      recipes: data.craftingRecipes || [],
+    };
   });
 }
 

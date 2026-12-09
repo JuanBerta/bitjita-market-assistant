@@ -1,6 +1,7 @@
 // Craft: cheapest way to get every material of a craft, and what the output sells for.
 
-import { Autocomplete, errorDialog, fmtInt, h, select, toast } from "../ui.js";
+import { Autocomplete, errorDialog, fmtInt, h, rarityBadge, select, toast } from "../ui.js";
+import { openItemPage } from "../context.js";
 
 const SOURCE_LABEL = {
   instant: "Buy instantly",
@@ -26,6 +27,8 @@ function flatten(nodes, depth = 0, out = []) {
 export function createCraftTab() {
   const api = window.api;
   let travelerPrices = {};
+  let settings = {};
+  let lastPlan = null;
   let lastRequest = null;
 
   const itemInput = Autocomplete({
@@ -47,7 +50,7 @@ export function createCraftTab() {
       { value: "instant", label: "Instantly (cheapest first, across shops)" },
     ],
     "orders",
-    { style: "min-width: 260px" },
+    { style: "min-width: 260px", onchange: () => recalcIfShown() },
   );
   const sellMode = select(
     [
@@ -55,9 +58,13 @@ export function createCraftTab() {
       { value: "instant", label: "Instantly (into buy orders)" },
     ],
     "ask",
-    { style: "min-width: 220px" },
+    { style: "min-width: 220px", onchange: () => recalcIfShown() },
   );
+  crafts.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") calculate();
+  });
   const calcButton = h("button.primary", { onclick: calculate }, "Calculate");
+  const copyButton = h("button", { onclick: copySummary, disabled: true }, "Copy summary");
 
   const status = h("p.status");
   const summary = h("div.craft-summary");
@@ -86,7 +93,8 @@ export function createCraftTab() {
     h(
       "p.status",
       "Shows the cheapest way to get every material, from raw resources up. " +
-        "Travelers sell some items for Hex Coin; their prices come from the game data.",
+        "Travelers sell some items for Hex Coin; their prices come from the game data. " +
+        "Double-click a material to open it on BitJita.",
     ),
     h(
       "div.toolbar",
@@ -99,12 +107,17 @@ export function createCraftTab() {
       h("label", "Output"),
       sellMode,
       calcButton,
+      copyButton,
     ),
     status,
     summary,
     missingNote,
     h("div.table-wrap", table),
   );
+
+  function recalcIfShown() {
+    if (lastRequest) calculate();
+  }
 
   function renderSummary(plan) {
     summary.replaceChildren();
@@ -145,17 +158,57 @@ export function createCraftTab() {
         : "";
       const needed = node.items;
       const unit = node.cost === null || !needed ? null : node.cost / needed;
-      tableBody.append(
-        h(
-          "tr",
-          h("td", { style: `padding-left: ${12 + depth * 22}px` }, node.name),
-          h("td.num", fmtInt(needed)),
-          h("td", sourceText + (node.recipe ? ` (${node.recipe})` : "")),
-          h("td.num", money(unit)),
-          h("td.num", money(node.cost)),
-          h("td", priceInput ? h("div", priceInput) : where || "-"),
-        ),
+      const nameCell = h(
+        "td",
+        { style: `padding-left: ${12 + depth * 22}px` },
+        h("span", node.name),
+        " ",
+        node.tier ? h("span.muted", `T${node.tier}`) : null,
+        " ",
+        rarityBadge(node.rarity),
       );
+      const row = h(
+        "tr",
+        {
+          title: "Double-click to open on BitJita",
+          ondblclick: () => openItemPage(node.id, node.type),
+        },
+        nameCell,
+        h("td.num", fmtInt(needed)),
+        h("td", sourceText + (node.recipe ? ` (${node.recipe})` : "")),
+        h("td.num", money(unit)),
+        h("td.num", money(node.cost)),
+        h("td", priceInput ? h("div", priceInput) : where || "-"),
+      );
+      tableBody.append(row);
+    }
+  }
+
+  function summaryText(plan) {
+    const lines = [
+      `${plan.item.name}${plan.item.tier ? ` (T${plan.item.tier})` : ""}: ${fmtInt(plan.crafts)} craft(s) = ${fmtInt(plan.outputItems)} item(s)`,
+      `Recipe: ${plan.recipe}`,
+      `Materials cost: ${money(plan.materialsCost)}`,
+      `Output value (${plan.sellMode === "instant" ? "instant" : "list at ask"}): ${money(plan.sell.value)}`,
+      `Net profit: ${money(plan.net)}`,
+      "",
+      "Materials:",
+    ];
+    for (const { node, depth } of flatten(plan.materials)) {
+      const where = node.where ? ` @ ${node.where.claim}` : "";
+      lines.push(`${"  ".repeat(depth)}- ${node.name} x${fmtInt(node.items)}: ${SOURCE_LABEL[node.source] || node.source}, ${money(node.cost)}${where}`);
+    }
+    if (plan.missing.length) lines.push("", `No price for: ${plan.missing.join(", ")}`);
+    return lines.join("\n");
+  }
+
+  async function copySummary() {
+    if (!lastPlan) return;
+    try {
+      await navigator.clipboard.writeText(summaryText(lastPlan));
+      toast("Summary copied to the clipboard");
+    } catch {
+      errorDialog("Copy summary", "The summary could not be copied.");
     }
   }
 
@@ -175,7 +228,16 @@ export function createCraftTab() {
     } catch {
       // A failed save must not block the calculation.
     }
-    if (lastRequest) calculate();
+    recalcIfShown();
+  }
+
+  async function saveSettings(name) {
+    settings = { item: name, crafts: crafts.value, mode: materialMode.value, sellMode: sellMode.value };
+    try {
+      await api.setConfig({ craft_settings: settings });
+    } catch {
+      // Remembering settings is a convenience only.
+    }
   }
 
   async function calculate() {
@@ -191,39 +253,58 @@ export function createCraftTab() {
       if (!found) throw new Error(`No item called "${name}" was found in BitJita.`);
       lastRequest = { itemId: found.id, crafts: count, mode: materialMode.value, sellMode: sellMode.value };
       const plan = await api.calculateCraft(lastRequest);
+      lastPlan = plan;
       renderSummary(plan);
       renderTable(plan);
-      const missing = plan.missing.length
+      copyButton.disabled = false;
+      missingNote.textContent = plan.missing.length
         ? `No price found for: ${plan.missing.join(", ")}. Enter a traveler price in the table, or the item is not sold in the market at this quantity.`
         : "";
-      missingNote.textContent = missing;
-      status.textContent = `${plan.item.name}: ${fmtInt(count)} craft(s) = ${fmtInt(plan.outputItems)} item(s), via ${plan.recipe}.`;
+      status.replaceChildren(
+        `${plan.item.name} `,
+        plan.item.tier ? h("span.muted", `T${plan.item.tier} `) : "",
+        rarityBadge(plan.item.rarity),
+        ` · ${fmtInt(count)} craft(s) = ${fmtInt(plan.outputItems)} item(s), via ${plan.recipe}.`,
+      );
+      saveSettings(name);
     } catch (error) {
       status.textContent = "";
       summary.replaceChildren();
       tableBody.replaceChildren();
       missingNote.textContent = "";
+      lastPlan = null;
+      copyButton.disabled = true;
       errorDialog("Craft", error.message);
     } finally {
       calcButton.disabled = false;
     }
   }
 
-  async function loadPrices() {
+  /** Restore the saved prices and last-used settings (no calculation on startup). */
+  async function loadSettings() {
     try {
       const data = await api.getConfig();
       travelerPrices = { ...(data?.config?.craft_traveler_prices || {}) };
+      settings = data?.config?.craft_settings || {};
+      if (settings.item) itemInput.value = settings.item;
+      if (settings.crafts) crafts.value = settings.crafts;
+      if (settings.mode) materialMode.value = settings.mode;
+      if (settings.sellMode) sellMode.value = settings.sellMode;
     } catch {
       travelerPrices = {};
     }
   }
 
+  let loaded = false;
   return {
     id: "craft",
     title: "Craft",
     el,
     onShow: () => {
-      loadPrices();
+      if (!loaded) {
+        loaded = true;
+        loadSettings();
+      }
     },
     focus: () => itemInput.focus(),
   };
