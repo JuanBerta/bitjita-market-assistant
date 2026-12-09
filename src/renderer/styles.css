@@ -800,3 +800,10 @@ label.check {
 .craft-summary .stat-label { font-size: 12px; opacity: 0.7; }
 .craft-summary .stat-value { font-size: 20px; font-weight: 600; }
 .craft-summary .stat-sub { font-size: 12px; opacity: 0.7; }
+
+/* Craft tab layout: compact toolbar, item field of fixed width */
+.craft-tab .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 12px 0; }
+.craft-tab .toolbar .ac { width: 360px; max-width: 100%; }
+.craft-tab .toolbar input[type="text"] { width: 90px; }
+.craft-tab .craft-summary:empty { display: none; margin: 0; }
+.craft-tab .table-wrap { margin-top: 8px; }
