@@ -76,7 +76,7 @@ export function createDealsTab() {
   const applyButton = h("button", { onclick: applyFilters }, "Apply filters");
   const refreshButton = h("button.primary", { onclick: () => refresh(true) }, "Refresh from BitJita");
 
-  for (const input of [text, minPct, maxTp, minQty, minTotal, inventory]) {
+  for (const input of [text, minPct, maxTp, minQty, minTotal, filledSlots, totalSlots]) {
     input.addEventListener("keydown", (event) => event.key === "Enter" && applyFilters());
   }
 
