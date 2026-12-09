@@ -184,6 +184,25 @@ function createWindow() {
   });
 
   mainWindow.removeMenu();
+
+  // Diagnostics: F12 toggles the developer console; renderer errors and load
+  // failures are printed to the terminal that started the app.
+  mainWindow.webContents.on("before-input-event", (event, input) => {
+    if (input.type === "keyDown" && input.key === "F12") {
+      mainWindow.webContents.toggleDevTools();
+      event.preventDefault();
+    }
+  });
+  mainWindow.webContents.on("console-message", (_event, level, message, line, source) => {
+    if (level >= 2) console.error(`[renderer] ${message} (${source}:${line})`);
+  });
+  mainWindow.webContents.on("did-fail-load", (_event, code, description, url) => {
+    console.error(`[renderer] failed to load ${url}: ${description} (${code})`);
+  });
+  mainWindow.webContents.on("render-process-gone", (_event, details) => {
+    console.error("[renderer] process gone:", details.reason);
+  });
+
   mainWindow.loadURL("app://ui/index.html");
 
   // Never navigate away from the app; open BitJita links in the browser.
