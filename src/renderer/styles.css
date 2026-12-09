@@ -793,3 +793,10 @@ label.check {
   gap: 5px;
   cursor: pointer;
 }
+
+/* Craft tab */
+.craft-summary { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
+.craft-summary .stat { min-width: 200px; padding: 10px 14px; border-radius: 8px; background: rgba(255, 255, 255, 0.05); }
+.craft-summary .stat-label { font-size: 12px; opacity: 0.7; }
+.craft-summary .stat-value { font-size: 20px; font-weight: 600; }
+.craft-summary .stat-sub { font-size: 12px; opacity: 0.7; }

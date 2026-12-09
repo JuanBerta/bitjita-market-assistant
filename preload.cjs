@@ -29,6 +29,9 @@ contextBridge.exposeInMainWorld("api", {
 
   getDeals: (force) => call("deals:get", force),
 
+  findCraftItem: (name) => call("craft:find", name),
+  calculateCraft: (params) => call("craft:calculate", params),
+
   armorSets: (type) => call("armor:sets", type),
   armorPieces: (prefix, tier, category) => call("armor:pieces", prefix, tier, category),
 

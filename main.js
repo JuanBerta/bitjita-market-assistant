@@ -13,6 +13,7 @@ import {
   resolveClaimByName,
 } from "./src/core/claims.js";
 import { dealsLastLoad, getMarketDeals } from "./src/core/deals.js";
+import { calculateCraft, findItem } from "./src/core/craft.js";
 import { loadPlayerItems, resolvePlayer } from "./src/core/inventory.js";
 import {
   initConfig,
@@ -134,6 +135,9 @@ function registerIpc() {
     entries: dealsLastLoad.entries,
     api: dealsLastLoad.api,
   }));
+
+  handle("craft:find", (_e, name) => findItem(name));
+  handle("craft:calculate", (_e, params) => calculateCraft(params || {}));
 
   handle("armor:sets", (_e, type) => discoverArmorSets(type));
   handle("armor:pieces", (_e, prefix, tier, category) =>

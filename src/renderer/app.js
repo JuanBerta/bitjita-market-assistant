@@ -5,6 +5,7 @@ import { loadInitialData } from "./context.js";
 import { createShoppingTab } from "./tabs/shopping.js";
 import { createSearchTab } from "./tabs/search.js";
 import { createDealsTab } from "./tabs/deals.js";
+import { createCraftTab } from "./tabs/craft.js";
 import { createItemsTab } from "./tabs/items.js";
 import { createSettingsTab } from "./tabs/settings.js";
 import { createAboutTab } from "./tabs/about.js";
@@ -20,6 +21,7 @@ async function main() {
     createShoppingTab(),
     createSearchTab(),
     createDealsTab(),
+    createCraftTab(),
     createItemsTab(),
     createSettingsTab(),
     createAboutTab(),

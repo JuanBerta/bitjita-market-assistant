@@ -11,6 +11,7 @@ same logic and same results, with a new interface and a project built to be main
 | **Shopping List** | Shopping list (including whole gear sets). Computes a *Cheapest*, *Nearest* or *Balanced* plan with the optimal route between markets, or a **Plan Buy Orders** with suggested prices (highest current buy order or 24h/7d/30d averages). |
 | **Item Search** | Sell orders by item, type, region, rarity and tier, sorted by price, distance or both. Right-click → *Add to Shopping List*. |
 | **Deals** | BitJita arbitrage opportunities with filters, Est. TP and filled inventory slots (cross-region TP uses 26 pockets: 25 backpack + 1 cargo). Loaded when the tab is opened. |
+| **Craft** | Type an item and the number of crafts. Shows the cheapest way to get every material, from raw resources up (for example Roots and Filaments into a full Cloth). Materials are bought via buy orders (lowest ask) or instantly (cheapest first across shops); the output is sold at the list price (lowest ask) or instantly into buy orders. Items with no market (sold by travelers) use the Hex Coin price from the game data, which you can change in the table. |
 | **Items** | A player's inventory, vaults and bank, with filters. |
 | **Settings** | Three starting locations (Claim + region) and the Shopping List area filter. |
 
@@ -66,6 +67,8 @@ Design notes:
 4. The Shopping List uses two columns, and the plan can be switched (*Cheapest/Nearest/Balanced*) without recalculating.
 
 ## BitCraft 1.0 / new server update
+
+- Craft planning uses recipes and prices from BitJita (`/items/{id}`, `/market/items/{id}`). Traveler prices come from the official [BitCraftPublic](https://github.com/clockworklabs/BitCraftPublic) static data (`src/core/travelertrades.js`, Hex Coin offers only); regenerate it after game updates.
 
 - New region names (e.g. *Zephyra R19* is now *Veska R19*): saved starting locations are re-resolved at startup
   by region id (Rxx), their coordinates are refreshed, and if the Claim no longer exists the old coordinates are
